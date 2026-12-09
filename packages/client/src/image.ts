@@ -8,12 +8,11 @@ const QUALITIES = [60, 45, 30];
 
 export type Encoded = { ok: true; thumb: string; full?: string } | { ok: false; warning: string };
 
-type Sharp = typeof import('sharp');
+type Sharp = typeof import('sharp').default;
 
 async function loadSharp(): Promise<Sharp | null> {
 	try {
-		const mod = (await import('sharp')) as unknown as { default?: Sharp };
-		return mod.default ?? (mod as unknown as Sharp);
+		return (await import('sharp')).default;
 	} catch {
 		return null;
 	}
@@ -26,7 +25,7 @@ async function shrink(
 	maxBytes: number
 ): Promise<Buffer | null> {
 	for (const quality of QUALITIES) {
-		const out = await sharp(input)
+		const out = await new sharp(input)
 			.rotate()
 			.resize(px, px, { fit: 'inside', withoutEnlargement: true })
 			.flatten({ background: '#ffffff' })
@@ -48,7 +47,7 @@ export async function encodeImage(file: string, review: boolean): Promise<Encode
 	let input: Buffer;
 	try {
 		input = await readFile(file);
-		await sharp(input).metadata();
+		await new sharp(input).metadata();
 	} catch {
 		return { ok: false, warning: `chronicle failed: cannot read image ${file}` };
 	}

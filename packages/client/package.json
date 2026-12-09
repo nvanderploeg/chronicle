@@ -19,11 +19,11 @@
 		"test": "vitest run --passWithNoTests"
 	},
 	"devDependencies": {
-		"@types/node": "^22",
+		"@types/node": "^22.20.7",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.8"
+		"vitest": "^4.1.12"
 	},
 	"dependencies": {
-		"sharp": "^0.34.5"
+		"sharp": "^0.35.6"
 	}
 }
