@@ -836,15 +836,15 @@ describe('addImage', () => {
 	beforeEach(async () => {
 		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chronicle-image-'));
 		png = path.join(dir, 'shot.png');
-		const raw = Buffer.alloc(1200 * 800 * 4);
+		const raw = Buffer.alloc(1600 * 1000 * 4);
 		for (let i = 0; i < raw.length; i += 4) {
 			const px = i / 4;
-			raw[i] = (px % 1200) % 256;
-			raw[i + 1] = Math.floor(px / 1200) % 256;
+			raw[i] = (px % 1600) % 256;
+			raw[i + 1] = Math.floor(px / 1600) % 256;
 			raw[i + 2] = (px * 7) % 256;
 			raw[i + 3] = 200;
 		}
-		await sharp(raw, { raw: { width: 1200, height: 800, channels: 4 } })
+		await sharp(raw, { raw: { width: 1600, height: 1000, channels: 4 } })
 			.png()
 			.toFile(png);
 	});
@@ -857,7 +857,7 @@ describe('addImage', () => {
 		return { bytes, meta: await sharp(bytes).metadata() };
 	}
 
-	it('POSTs a 256 px thumb and a 512 px full JPEG for review', async () => {
+	it('POSTs a 384 px thumb and a 1280 px full JPEG for review', async () => {
 		const fake = await startFake(() => ({ status: 201, body: { image: IMAGE } }));
 		seedHandle(fake.url);
 		const client = makeClient({ candidates: [DEAD] });
@@ -880,12 +880,12 @@ describe('addImage', () => {
 		expect(body.path).toBe('chunk-1');
 		const thumb = await jpeg(body.thumb);
 		expect(thumb.meta.format).toBe('jpeg');
-		expect([thumb.meta.width, thumb.meta.height]).toEqual([256, 171]);
-		expect(thumb.bytes.length).toBeLessThanOrEqual(64 * 1024);
+		expect([thumb.meta.width, thumb.meta.height]).toEqual([384, 240]);
+		expect(thumb.bytes.length).toBeLessThanOrEqual(96 * 1024);
 		const full = await jpeg(body.full);
 		expect(full.meta.format).toBe('jpeg');
-		expect([full.meta.width, full.meta.height]).toEqual([512, 341]);
-		expect(full.bytes.length).toBeLessThanOrEqual(192 * 1024);
+		expect([full.meta.width, full.meta.height]).toEqual([1280, 800]);
+		expect(full.bytes.length).toBeLessThanOrEqual(512 * 1024);
 	});
 
 	it('sends only the thumb without review, and never enlarges', async () => {

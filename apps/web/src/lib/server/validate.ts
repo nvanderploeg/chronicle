@@ -22,8 +22,8 @@ const NOTICE_KINDS = ['assumption', 'caveat'] as const;
 const MAX_NOTICE = 2000;
 const MAX_CAPTION = 300;
 const IMAGE_LIMITS = {
-	thumb: { side: 256, bytes: 64 * 1024 },
-	full: { side: 512, bytes: 192 * 1024 }
+	thumb: { side: 384, bytes: 96 * 1024 },
+	full: { side: 1280, bytes: 512 * 1024 }
 } as const;
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const PR_REVIEWS = ['pending', 'approved', 'changes_requested'] as const;

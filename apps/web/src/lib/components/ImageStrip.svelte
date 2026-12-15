@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { useBoard } from '../ui/board.svelte.ts';
+	import { imageUrl, useBoard } from '../ui/board.svelte.ts';
 	import type { Image } from '../types.ts';
 
 	let { images }: { images: Image[] } = $props();
@@ -9,7 +9,7 @@
 {#if images.length}
 	<ul class="strip" data-testid="image-strip">
 		{#each images as image (image.id)}
-			{@const gone = board.expired.has(image.id)}
+			{@const gone = board.isExpired(image.id, 'thumb')}
 			<li>
 				<button
 					type="button"
@@ -26,11 +26,10 @@
 						<span class="expired" data-testid="image-expired">expired</span>
 					{:else}
 						<img
-							src="/api/images/{image.id}/thumb.jpg"
+							src={imageUrl(image.id, 'thumb')}
 							alt={image.caption}
-							loading="lazy"
 							decoding="async"
-							onerror={() => board.markExpired(image.id)}
+							onerror={() => board.markExpired(image.id, 'thumb')}
 						/>
 					{/if}
 					{#if image.review}<span class="mark" data-testid="image-review">review</span>{/if}

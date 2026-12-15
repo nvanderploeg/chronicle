@@ -117,7 +117,7 @@ own node path, so parallel workers show up as parallel rows.
 | `update_task`    | `taskId`, `title?`, `summary?`, `state?`, `note?`, `agent?`, `links?`                                        | Change the task itself.                                        |
 | `update_project` | `taskId?`, `cwd?`, `name?`, `notes?`, `links?`                                                               | Rename the project, set its notes and project-wide links.      |
 | `add_notice`     | `taskId`, `kind` (`assumption`\|`caveat`), `text`, `path?`                                                   | Flag an assumption or caveat; shows as an alert on the task and in the Notices tab. |
-| `add_image`      | `taskId`, `file`, `path?`, `caption?`, `review?`                                                             | Attach a screenshot as a thumbnail; `review` adds a 512 px view for the user. Expires after the task finishes or idles. |
+| `add_image`      | `taskId`, `file`, `path?`, `caption?`, `review?`                                                             | Attach a screenshot as a thumbnail; `review` adds a 1280 px view for the user. Expires after the task finishes or idles. |
 | `get_task`       | `taskId`                                                                                                     | Read a task, its nodes and notices back (use after context compaction). |
 | `configure`      | `taskId?`, `cwd?`, `config?`, `patch?`                                                                       | Read, replace or patch the project's states, colors, theme.    |
 

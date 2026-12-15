@@ -29,16 +29,16 @@ export const variables = defineEnvVars({
 	CHRONICLE_IMAGE_CACHE_BYTES: {
 		description:
 			'Bytes of image data held in memory across all projects; the oldest images go first.',
-		schema: (value) => Number(value || 83_886_080)
+		schema: (value) => Number(value || 134_217_728)
 	},
 	CHRONICLE_IMAGE_FINISHED_MS: {
 		description: 'Milliseconds after a task finishes before its images are dropped.',
-		schema: (value) => Number(value || 600_000)
+		schema: (value) => Number(value || 86_400_000)
 	},
 	CHRONICLE_IMAGE_IDLE_MS: {
 		description:
 			'Milliseconds without an event on an unfinished task before its images are dropped.',
-		schema: (value) => Number(value || 1_800_000)
+		schema: (value) => Number(value || 86_400_000)
 	},
 	ADMIN_TOKEN: {
 		description:

@@ -16,7 +16,7 @@ export const GET: RequestHandler = route(async ({ request, params }) => {
 	return new Response(new Uint8Array(data), {
 		headers: {
 			'content-type': 'image/jpeg',
-			'cache-control': 'private, max-age=604800, immutable'
+			'cache-control': 'private, max-age=31536000, immutable'
 		}
 	});
 });

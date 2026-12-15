@@ -119,7 +119,7 @@ export interface Image {
 	taskId: string;
 	path: string | null;
 	caption: string;
-	review: boolean; // has a 512 px view the user is meant to look at
+	review: boolean; // has a 1280 px view the user is meant to look at
 	width: number; // of the largest stored size
 	height: number;
 	createdAt: string;

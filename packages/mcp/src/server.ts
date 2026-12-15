@@ -310,7 +310,7 @@ export function createServer(
 		'add_image',
 		{
 			description:
-				'Attach a screenshot or other image file to the task, or to a step by `path`, as a thumbnail on the dashboard; set `review` only when the user should look at it closely. Images expire from the server soon after the task finishes or goes idle.',
+				'Attach a screenshot or other image file to the task, or to a step by `path`, as a thumbnail on the dashboard; set `review` only when the user should look at it closely. Images expire from the server a day after the task finishes or goes idle.',
 			inputSchema: {
 				taskId: z.string(),
 				file: z.string().min(1),

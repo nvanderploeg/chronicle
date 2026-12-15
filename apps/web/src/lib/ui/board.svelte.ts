@@ -34,6 +34,12 @@ export function useBoard(): Board {
 	return getContext<Board>(BOARD);
 }
 
+export type ImageFile = 'thumb' | 'full';
+
+export function imageUrl(id: string, file: ImageFile): string {
+	return `/api/images/${id}/${file}.jpg`;
+}
+
 export function nodeKey(taskId: string, path: string): string {
 	return `${taskId}:${path}`;
 }
@@ -126,8 +132,26 @@ export class Board {
 		this.viewing = image;
 	}
 
-	markExpired(id: string): void {
-		this.expired.add(id);
+	// Expiry is per file: a full view the server dropped must not hide a thumb the browser cached.
+	markExpired(id: string, file: ImageFile): void {
+		this.expired.add(`${id}:${file}`);
+	}
+
+	isExpired(id: string, file: ImageFile): boolean {
+		return this.expired.has(`${id}:${file}`);
+	}
+
+	// Load every file while the server still holds it, so the browser cache outlives the server's.
+	private prefetch(images: Image[]): void {
+		for (const image of images) {
+			if (this.only && image.taskId !== this.only) continue;
+			const files: ImageFile[] = image.review ? ['thumb', 'full'] : ['thumb'];
+			for (const file of files) {
+				const img = new window.Image();
+				img.onerror = () => this.markExpired(image.id, file);
+				img.src = imageUrl(image.id, file);
+			}
+		}
 	}
 
 	statusOf(id: string): NoticeStatus {
@@ -160,6 +184,7 @@ export class Board {
 		media.addEventListener('change', onMedia);
 
 		const tick = setInterval(() => (this.now = Date.now()), TICK_MS);
+		this.prefetch(this.state.images);
 		const closeStream = this.connect();
 
 		return () => {
@@ -233,6 +258,9 @@ export class Board {
 		this.state = next;
 
 		if (event.type === 'node') this.appendTimeline(event);
+		if (event.type === 'image' && typeof window !== 'undefined') {
+			this.prefetch([event.payload as Image]);
+		}
 		if (event.type !== 'task') return;
 
 		const task = event.payload as Task;

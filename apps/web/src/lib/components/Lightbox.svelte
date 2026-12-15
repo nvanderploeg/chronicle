@@ -1,11 +1,14 @@
 <script lang="ts">
-	import { useBoard } from '../ui/board.svelte.ts';
+	import { imageUrl, useBoard } from '../ui/board.svelte.ts';
 
 	const board = useBoard();
 	let dialog: HTMLDialogElement;
 
 	const image = $derived(board.viewing);
-	const gone = $derived(image ? board.expired.has(image.id) : false);
+	const file = $derived(
+		image?.review && !board.isExpired(image.id, 'full') ? ('full' as const) : ('thumb' as const)
+	);
+	const gone = $derived(image ? board.isExpired(image.id, file) : false);
 
 	$effect(() => {
 		if (image && !dialog.open) dialog.showModal();
@@ -27,11 +30,11 @@
 				<p class="expired" data-testid="lightbox-expired">Image expired</p>
 			{:else}
 				<img
-					src="/api/images/{image.id}/{image.review ? 'full' : 'thumb'}.jpg"
+					src={imageUrl(image.id, file)}
 					alt={image.caption}
 					width={image.width}
 					height={image.height}
-					onerror={() => board.markExpired(image.id)}
+					onerror={() => board.markExpired(image.id, file)}
 				/>
 			{/if}
 			{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}

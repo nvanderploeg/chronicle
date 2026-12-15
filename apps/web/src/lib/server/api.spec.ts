@@ -1529,8 +1529,8 @@ describe('POST /api/tasks/:taskId/notices', () => {
 });
 
 describe('images', () => {
-	const thumb = fakeJpeg(256, 144).toString('base64');
-	const full = fakeJpeg(512, 288).toString('base64');
+	const thumb = fakeJpeg(384, 216).toString('base64');
+	const full = fakeJpeg(1280, 720).toString('base64');
 
 	it('stores a review image, serves both sizes and lists the record', async () => {
 		const p = await newProject();
@@ -1549,8 +1549,8 @@ describe('images', () => {
 			path: 'one',
 			caption: 'Login page',
 			review: true,
-			width: 512,
-			height: 288
+			width: 1280,
+			height: 720
 		});
 		expect(image.id).toMatch(UUID_V4);
 		expect(image.createdAt).toMatch(ISO);
@@ -1560,7 +1560,7 @@ describe('images', () => {
 		const small = await api.getImageFile(image.id, 'thumb.jpg');
 		expect(small.status).toBe(200);
 		expect(small.headers.get('content-type')).toBe('image/jpeg');
-		expect(small.headers.get('cache-control')).toBe('private, max-age=604800, immutable');
+		expect(small.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
 		expect(Buffer.from(await small.arrayBuffer()).toString('base64')).toBe(thumb);
 		const large = await api.getImageFile(image.id, 'full.jpg');
 		expect(Buffer.from(await large.arrayBuffer()).toString('base64')).toBe(full);
@@ -1571,7 +1571,7 @@ describe('images', () => {
 		const { taskId } = await newTask(p);
 		const { image } = await (await api.postImage(taskId, { thumb }, p.writeKey)).json();
 
-		expect(image).toMatchObject({ review: false, caption: '', path: null, width: 256 });
+		expect(image).toMatchObject({ review: false, caption: '', path: null, width: 384 });
 		expect((await api.getImageFile(image.id, 'full.jpg')).status).toBe(404);
 		expect((await api.getImageFile(image.id, 'other.jpg')).status).toBe(404);
 	});
@@ -1607,19 +1607,19 @@ describe('images', () => {
 		expect((await api.postImage(taskId, { thumb }, other.writeKey)).status).toBe(403);
 	});
 
-	const THUMB_ERROR = 'thumb must be a base64 JPEG of at most 256×256 px and 64 KiB';
-	const FULL_ERROR = 'full must be a base64 JPEG of at most 512×512 px and 192 KiB';
+	const THUMB_ERROR = 'thumb must be a base64 JPEG of at most 384×384 px and 96 KiB';
+	const FULL_ERROR = 'full must be a base64 JPEG of at most 1280×1280 px and 512 KiB';
 	it.each([
 		['no thumb', {}, 'thumb is required'],
-		['a thumb too wide', { thumb: fakeJpeg(257, 10).toString('base64') }, THUMB_ERROR],
-		['a thumb too heavy', { thumb: fakeJpeg(10, 10, 64 * 1024).toString('base64') }, THUMB_ERROR],
+		['a thumb too wide', { thumb: fakeJpeg(385, 10).toString('base64') }, THUMB_ERROR],
+		['a thumb too heavy', { thumb: fakeJpeg(10, 10, 96 * 1024).toString('base64') }, THUMB_ERROR],
 		[
 			'a PNG thumb',
 			{ thumb: Buffer.from('\x89PNG\r\n\x1a\n0000').toString('base64') },
 			THUMB_ERROR
 		],
 		['a thumb that is not base64', { thumb: '***' }, THUMB_ERROR],
-		['a full too tall', { thumb, full: fakeJpeg(10, 513).toString('base64') }, FULL_ERROR],
+		['a full too tall', { thumb, full: fakeJpeg(10, 1281).toString('base64') }, FULL_ERROR],
 		[
 			'a caption too long',
 			{ thumb, caption: 'x'.repeat(301) },

@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
-export const THUMB_PX = 256;
-export const FULL_PX = 512;
-export const THUMB_MAX_BYTES = 64 * 1024;
-export const FULL_MAX_BYTES = 192 * 1024;
+export const THUMB_PX = 384;
+export const FULL_PX = 1280;
+export const THUMB_MAX_BYTES = 96 * 1024;
+export const FULL_MAX_BYTES = 512 * 1024;
 const QUALITIES = [60, 45, 30];
 
 export type Encoded = { ok: true; thumb: string; full?: string } | { ok: false; warning: string };

@@ -132,7 +132,7 @@ interface Image {
 	taskId: string;
 	path: string | null; // the node it belongs to; null for the task as a whole
 	caption: string; // ≤ 300 chars, '' when unset
-	review: boolean; // true when a 512 px `full` was uploaded: the user is meant to look at it
+	review: boolean; // true when a 1280 px `full` was uploaded: the user is meant to look at it
 	width: number; // pixels of the largest stored size
 	height: number;
 	createdAt: string;
@@ -280,12 +280,12 @@ minutes (429 with `Retry-After`). Endpoints and the Bundle format are in
 
 ## Images
 
-- Upload: `thumb` is base64 of a baseline or progressive JPEG at most 256×256 px and 64 KiB; `full`, when given, at most 512×512 px and 192 KiB. Anything else → 400 naming the field. The server never decodes pixels; it reads the size from the JPEG frame header. `review` = `full` was given; `width`/`height` come from `full` when given, else `thumb`. `path` is checked like a Notice's and need not exist.
+- Upload: `thumb` is base64 of a baseline or progressive JPEG at most 384×384 px and 96 KiB; `full`, when given, at most 1280×1280 px and 512 KiB. Anything else → 400 naming the field. The server never decodes pixels; it reads the size from the JPEG frame header. `review` = `full` was given; `width`/`height` come from `full` when given, else `thumb`. `path` is checked like a Notice's and need not exist.
 - The upload writes the record and an `image` event like any other write (`lastWriteAt`, rate limit).
-- Cache: the bytes of every live image share one in-memory budget, `CHRONICLE_IMAGE_CACHE_BYTES` (default 83 886 080, 80 MiB). An upload that overflows it evicts the oldest images first. A restart drops every image.
-- Expiry, per task: a task in a `done`- or `failed`-kind state expires its images `CHRONICLE_IMAGE_FINISHED_MS` (default 600 000) after `finishedAt`; any other task, `CHRONICLE_IMAGE_IDLE_MS` (default 1 800 000) after its last event of any type. A task that leaves a final state falls back to the idle rule.
+- Cache: the bytes of every live image share one in-memory budget, `CHRONICLE_IMAGE_CACHE_BYTES` (default 134 217 728, 128 MiB). An upload that overflows it evicts the oldest images first. A restart drops every image.
+- Expiry, per task: a task in a `done`- or `failed`-kind state expires its images `CHRONICLE_IMAGE_FINISHED_MS` (default 86 400 000, 24 h) after `finishedAt`; any other task, `CHRONICLE_IMAGE_IDLE_MS` (default 86 400 000, 24 h) after its last event of any type. A task that leaves a final state falls back to the idle rule.
 - An expired or evicted image answers 404 `{ error: 'image expired' }`; its record stays.
-- Bytes are served with `content-type: image/jpeg` and `cache-control: private, max-age=604800, immutable`, so a viewer that loaded an image keeps it after the server drops it.
+- Bytes are served with `content-type: image/jpeg` and `cache-control: private, max-age=31536000, immutable`, so a viewer that loaded an image keeps it after the server drops it.
 
 ## Stream
 
